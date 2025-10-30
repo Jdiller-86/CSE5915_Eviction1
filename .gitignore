@@ -40,4 +40,9 @@ app/DBInitTest.sql
 
 db/schema.rb
 db/schema1.rb
-#.env generally should be ignored but for now this is okay.
+#.env generally should be ignored but for now this is okay.k8s/create-secrets.sh
+
+create-secrets.sh
+
+# Ignore uploaded user files
+/public/userFiles/
