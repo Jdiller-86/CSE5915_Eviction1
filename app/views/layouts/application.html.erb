@@ -11,9 +11,10 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 
-    <%# Load Global Stylesheets %>
-    <%= stylesheet_link_tag "base.css", media: "all" %>
-    <%= stylesheet_link_tag "navbar.css", media: "all" %>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <%# Load Global Stylesheets %>
+  <%= stylesheet_link_tag "base", "login", "signup", "navbar", "dashboard", "chat", "messages_tenant", "messages_landlord", "screening_questions", "action", "mediator_screening_view", "mediations", "documents", "resources", "account_view", media: "all", "data-turbo-track": "reload" %>
 
     <%= yield :head %>
 
@@ -23,19 +24,46 @@
     <%= turbo_include_tags %>
     <%= javascript_importmap_tags %>
 
+    <!-- App Icons -->
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%# Main Stylesheet - include per-page styles explicitly so Propshaft/importmap
+    and different branches load the expected files. This avoids relying on
+    Sprockets `require_tree` which can be brittle across branches. %>
+  <%= stylesheet_link_tag "base", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "navbar", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "login", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "signup", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "dashboard", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "chat", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "messages_tenant", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "messages_landlord", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "screening_questions", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "action", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "mediator_screening_view", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "mediations", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "documents", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "resources", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "account_view", "data-turbo-track": "reload" %>
+  <%# Removed fallback to `application.css` to avoid double-link with .erb %>
+    
+    <%= yield :head %>
+
+    <%# JavaScript %>
+    <%= turbo_include_tags %>
     <%= javascript_importmap_tags %>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   </head>
 
   <body>
     <% unless (controller_name == "sessions" && action_name == "new")  || (controller_name == "users" && action_name == "new") %>
-      <%= render "shared/navbar" if current_user %>
+      <% if current_user %>
+        <div class="navbar-container">
+          <%= render "shared/navbar" %>
+        </div>
+      <% end %>
     <% end %>
     
     <%= yield %>
