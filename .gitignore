@@ -41,3 +41,33 @@ app/DBInitTest.sql
 db/schema.rb
 db/schema1.rb
 #.env generally should be ignored but for now this is okay.
+
+# Ignore SQL Server data/log artifacts generated during local testing
+/SQLData
+
+
+create-secrets.sh
+
+# SQL Server data files
+SQLData/
+*.gdmp
+*.mdmp
+*.bak
+*.ldf
+*.mdf
+*.ndf
+
+# Ignore uploaded user files
+/public/userFiles/
+
+# Ignore SQL Server data directory
+/SQLData/
+
+# Development credentials
+/config/credentials/development.key
+
+# Ignore vendored gems
+/vendor/bundle
+
+# ignore environment-specific encrypted credentials
+/config/credentials/*.yml.enc

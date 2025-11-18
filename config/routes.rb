@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   get "/login", to: "sessions#new"
   post "/login", to: "sessions#create"
   get "/logout", to: "sessions#destroy"
+  resources :sessions
 
   # Dashboard Pages
   get "/dashboard", to: "dashboard#index", as: "dashboard"
@@ -19,15 +20,31 @@ Rails.application.routes.draw do
   # User Signup and Account Management
   get "/signup", to: "users#new"
   post "/signup", to: "users#create"
-
-  get "/account", to: "account#show"
+  resources :users
+  
+  get "/account", to: "account#show", as: "account"
   get "/account/edit", to: "account#edit"
   patch "/account", to: "account#update"
+  
+  # Account SMS 2FA Management
+  post "/account/sms/send_verification", to: "account#send_sms_verification", as: "account_send_sms_verification"
+  post "/account/sms/enable", to: "account#enable_sms_2fa", as: "account_enable_sms_2fa"
+  post "/account/sms/disable", to: "account#disable_sms_2fa", as: "account_disable_sms_2fa"
+  post "/account/enable_sms_2fa", to: "account#enable_sms_2fa", as: "enable_sms_2fa"
+  post "/account/disable_sms_2fa", to: "account#disable_sms_2fa", as: "disable_sms_2fa"
+  post "/account/send_test_sms", to: "account#send_sms_verification", as: "send_test_sms"
+  post "/account/verify_test_sms", to: "account#verify_test_sms", as: "verify_test_sms"
+  get "/account/phone_verify", to: "account#phone_verify", as: "phone_verify_account"
+
+  # SMS Two-Factor Authentication
+  get "/sms_two_factor", to: "sms_two_factor#show", as: "sms_two_factor"
+  post "/sms_two_factor/verify", to: "sms_two_factor#verify", as: "verify_sms_two_factor"
+  post "/sms_two_factor/resend", to: "sms_two_factor#resend", as: "resend_sms_two_factor"
 
   get "messages/tenant_show/:conversation_id", to: "messages#show", as: "tenant_show"
   get "messages/landlord_show/:conversation_id", to: "messages#show", as: "landlord_show"
 
-  # get '/complete_screening', to: 'screenings#complete_screening'
+  
 
   get "screenings/new/:conversation_id", to: "screenings#new", as: "new_screening"
 
@@ -62,14 +79,22 @@ Rails.application.routes.draw do
   resources :mediator_messages, only: [ :create ]
 
 
-  resources :documents, only: [ :index, :show, :create, :destroy ]
+
+resources :documents, only: [ :index, :new, :create, :show, :destroy ] do
+  member do
+    get  :download
+    post :generate_filled_template
+  end
+end
+
   resources :resources, only: [ :index ]
+  resources :applications
 
   # System Data
   resource :system_data, only: [ :show ]
 
   # Mediations and Related Actions
-  resources :mediations, only: [ :new, :create, :edit, :update, :destroy ] do
+  resources :mediations, only: [ :index, :new, :create, :edit, :update, :destroy ] do
     post :accept, on: :member
     post :respond, on: :member
   end
@@ -90,13 +115,13 @@ Rails.application.routes.draw do
   resources :third_party_mediations, only: [ :index ]
   resources :mediator_cases, only: [ :show ]
 
-  resources :screenings, only: [ :new, :create ]
+  resources :screenings
 
   namespace :admin do
     # Admin Mediator Accounts Controller
     resources :accounts, only: [ :index, :create, :update ], controller: "accounts"
 
-    # This matches the /mediations path in the navbar
+
     get "mediations", to: "flagged_mediations#index"
     get "mediations/:id", to: "flagged_mediations#show", as: "flagged_mediation"
     patch "mediations/:id/reassign", to: "flagged_mediations#reassign", as: "reassign_mediator"
