@@ -6,7 +6,7 @@
   <style>
     body {
       font-family: 'Times New Roman', serif;
-      max-width: 8.5in;
+      max-width: 7.5in;
       margin: 0 auto;
       padding: 0.75in;
       line-height: 1.6;
@@ -24,26 +24,29 @@
       margin: 12pt 0;
     }
     .parties-section {
-      margin: 20pt 0;
-      text-align: center;
-      line-height: 2.0;
-    }
-    .party-block {
-      display: inline-block;
-      width: 35%;
-      vertical-align: top;
+      margin: 30pt 0;
       text-align: center;
     }
-    .underline {
+    .party-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20pt;
+      margin-bottom: 5pt;
+    }
+    .party-underline {
       border-bottom: 1px solid #000;
-      display: block;
-      width: 100%;
-      min-height: 20pt;
-      margin: 5pt 0;
+      display: inline-block;
+      min-width: 120pt;
+      height: 20pt;
+    }
+    .party-labels {
+      display: flex;
+      justify-content: center;
+      gap: 140pt;
+      margin-top: 5pt;
     }
     .party-label {
-      display: block;
-      margin-top: 10pt;
       font-weight: bold;
       font-size: 10pt;
     }
@@ -110,19 +113,13 @@
   <p style="text-align: center;">This is the Agreement reached between:</p>
   
   <div class="parties-section">
-    <div class="party-block">
-      <span class="underline"><%= @landlord %></span>
-      <span class="underline">&nbsp;</span>
-      <span class="underline">&nbsp;</span>
-      <span class="party-label">LANDLORD</span>
+    <div class="party-line">
+      <span class="party-underline"><%= @landlord %></span>
+      <span style="font-size: 12pt;">and</span>
+      <span class="party-underline"><%= @tenant %></span>
     </div>
-    
-    <span style="margin: 0 30pt; font-size: 12pt;">and</span>
-    
-    <div class="party-block">
-      <span class="underline"><%= @tenant %></span>
-      <span class="underline">&nbsp;</span>
-      <span class="underline">&nbsp;</span>
+    <div class="party-labels">
+      <span class="party-label">LANDLORD</span>
       <span class="party-label">TENANT</span>
     </div>
   </div>
@@ -132,7 +129,7 @@
     <span class="full-underline"><%= @address %></span>
   </div>
   
-  <p>The parties took part in a negotiation session held on <span class="inline-underline"><%= @date.strftime('%B %d, %Y') %></span> and agreed to the following:</p>
+  <p>The parties took part in a negotiation session held on <span class="inline-underline"><%= @date.respond_to?(:strftime) ? @date.strftime('%B %d, %Y') : (@date.present? ? @date : "____________") %></span> and agreed to the following:</p>
 
   <ol>
     <li>Tenant shall vacate by 11:59 PM on <span class="inline-underline"><%= @vacate_date.present? ? (Date.parse(@vacate_date).strftime('%B %d, %Y') rescue @vacate_date) : "____________" %></span>.</li>
@@ -143,13 +140,17 @@
     
     <li>If Tenant fails to vacate as agreed, Landlord may submit an affidavit detailing the failure and be entitled to a (Comm Order?) return to possession as paragraph.</li>
     
+    <% if @schedule.present? && @schedule.any? %>
     <li>Tenant agrees to pay Landlord in the following manner:
       <ol class="payment-list">
-        <% 6.times do |i| %>
-          <li>$<span class="inline-underline"><%= @schedule[i] ? @schedule[i][1] : "____________" %></span> on or before <span class="inline-underline"><%= @schedule[i] ? @schedule[i][2] : "_________________" %></span> by 5:00 PM</li>
+        <% @schedule.each do |index, amount, due_date| %>
+          <% if amount.present? %>
+            <li>$<span class="inline-underline"><%= amount %></span> on or before <span class="inline-underline"><%= due_date.present? ? (Date.parse(due_date).strftime('%B %d, %Y') rescue due_date) : "_________________" %></span> by 5:00 PM</li>
+          <% end %>
         <% end %>
       </ol>
     </li>
+    <% end %>
     
     <li>Payments shall be in the form of previous rent payments.</li>
     
