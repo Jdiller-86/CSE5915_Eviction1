@@ -13,21 +13,14 @@ class MediatorCasesController < ApplicationController
       return
     end
 
-    # Get tenant-side conversation, another point of origin for the history bug
-    tenant_side_group = SideMessageGroup.find_by(ConversationID: @mediation.TenantSideConversationID)
+    participant_ids = [
+      @user.UserID,
+      @mediation.TenantID,
+      @mediation.LandlordID,
+      @mediation.MediatorID
+    ].compact.uniq
 
-    tenant_msg_string = tenant_side_group && MessageString.find_by(ConversationID: tenant_side_group.ConversationID)
-
-    # Get landlord-side conversation, another point of origin for the history bug
-    landlord_side_group = SideMessageGroup.find_by(ConversationID: @mediation.LandlordSideConversationID)
-
-    landlord_msg_string = landlord_side_group && MessageString.find_by(ConversationID: landlord_side_group.ConversationID)
-
-    @tenant_message_string = tenant_msg_string
-    @landlord_message_string = landlord_msg_string
-
-    @tenant_messages = tenant_msg_string ? Message.where(ConversationID: tenant_msg_string.ConversationID).order(:MessageDate) : []
-    @landlord_messages = landlord_msg_string ? Message.where(ConversationID: landlord_msg_string.ConversationID).order(:MessageDate) : []
+    @conversation_participants = User.where(UserID: participant_ids).index_by(&:UserID)
   end
 
 

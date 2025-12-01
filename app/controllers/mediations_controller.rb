@@ -5,7 +5,7 @@ class MediationsController < ApplicationController
   before_action :require_any_user_role, only: [ :end_conversation ]
 
   def index
-    redirect_to messages_path, alert: "Negotiation index is not available. Please use the messages page."
+    redirect_to messages_url, alert: "Negotiation index is not available. Please use the messages page."
   end
 
   # lets a landlord accept a mediation request
@@ -55,7 +55,7 @@ class MediationsController < ApplicationController
   def end_conversation
     @mediation = PrimaryMessageGroup.find(params[:id])
     if @mediation.deleted_at.nil?
-      @mediation.update(deleted_at: Time.current)
+      @mediation.update(deleted_at: Time.current, EndedBy: @user.UserID)
       @mediation.linked_message_string&.update(deleted_at: Time.current)
 
       # Decrement the mediator’s active mediation count if one is assigned

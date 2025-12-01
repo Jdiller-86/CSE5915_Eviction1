@@ -8,6 +8,13 @@ Rails.application.routes.draw do
   get "/login", to: "sessions#new"
   post "/login", to: "sessions#create"
   get "/logout", to: "sessions#destroy"
+  delete "/logout", to: "sessions#destroy"
+  resources :sessions
+
+  # Two-Factor Authentication
+  get "/sms_two_factor", to: "sms_two_factor#show"
+  post "/sms_two_factor/verify", to: "sms_two_factor#verify", as: "verify_sms_two_factor"
+  post "/sms_two_factor/resend", to: "sms_two_factor#resend", as: "resend_sms_two_factor"
 
   # Dashboard Pages
   get "/dashboard", to: "dashboard#index", as: "dashboard"
@@ -19,10 +26,14 @@ Rails.application.routes.draw do
   # User Signup and Account Management
   get "/signup", to: "users#new"
   post "/signup", to: "users#create"
+  resources :users
 
   get "/account", to: "account#show"
   get "/account/edit", to: "account#edit"
   patch "/account", to: "account#update"
+  post "/account/enable_two_factor", to: "account#enable_two_factor", as: "enable_two_factor_account"
+  get "/account/verify_phone", to: "account#verify_phone", as: "verify_phone_account"
+  post "/account/confirm_phone", to: "account#confirm_phone", as: "confirm_phone_account"
 
   get "messages/tenant_show/:conversation_id", to: "messages#show", as: "tenant_show"
   get "messages/landlord_show/:conversation_id", to: "messages#show", as: "landlord_show"
@@ -34,7 +45,7 @@ Rails.application.routes.draw do
   get "messages/tenant_index", to: "messages#tenant_index", as: "tenant_index"
   get "messages/landlord_index", to: "messages#landlord_index", as: "landlord_index"
 
-  get "documents/download/:id", to: "documents#download", as: "download_file"
+  get "documents/download/:id", to: "documents#download_or_view", as: "download_file"
   get "documents/:id/view", to: "documents#show", as: "view_file"
 
   get "documents/generate", to: "documents#generate", as: "generate_file"
@@ -42,7 +53,8 @@ Rails.application.routes.draw do
 
   post "documents/select_template", to: "documents#select_template", as: "select_template"
 
-  get "proposal_generation/:template", to: "documents#proposal_generation", as: "proposal_generation"
+  get "documents/template/:template/intake", to: "documents#template_intake", as: "template_intake"
+  post "documents/template/:template/generate", to: "documents#generate_from_intake", as: "generate_from_intake"
 
   get "intake_questions/new", to: "intake_questions#new", as: "new_intake_question"
   post "intake_questions", to: "intake_questions#create", as: "intake_questions"
@@ -51,8 +63,6 @@ Rails.application.routes.draw do
   get  "/documents/template_preview/:conversation_id", to: "documents#intake_template_view", as: :intake_template_view
   post "/documents/template_generate", to: "documents#generate_filled_template", as: :generate_filled_template
 
-  # post "/documents/:id/sign", to: "documents#sign", as: "sign_file"
-  get    "/documents/:id/sign", to: "documents#sign", as: :sign_document
   post   "/documents/:id/apply_signature", to: "documents#apply_signature", as: :apply_signature_document
   # Resources
   resources :messages, only: [ :index, :show, :create, :destroy ] do
@@ -62,14 +72,23 @@ Rails.application.routes.draw do
   resources :mediator_messages, only: [ :create ]
 
 
-  resources :documents, only: [ :index, :show, :create, :destroy ]
+
+resources :documents, only: [ :index, :new, :create, :show, :destroy ] do
+  member do
+    get  :download, action: :download_or_view
+    get  :view_inline
+    post :generate_filled_template
+  end
+end
+
   resources :resources, only: [ :index ]
+  resources :applications
 
   # System Data
   resource :system_data, only: [ :show ]
 
   # Mediations and Related Actions
-  resources :mediations, only: [ :new, :create, :edit, :update, :destroy ] do
+  resources :mediations, only: [ :index, :new, :create, :edit, :update, :destroy ] do
     post :accept, on: :member
     post :respond, on: :member
   end
@@ -90,20 +109,17 @@ Rails.application.routes.draw do
   resources :third_party_mediations, only: [ :index ]
   resources :mediator_cases, only: [ :show ]
 
-  resources :screenings, only: [ :new, :create ]
+  resources :screenings
 
   namespace :admin do
     # Admin Mediator Accounts Controller
     resources :accounts, only: [ :index, :create, :update ], controller: "accounts"
 
-    # This matches the /mediations path in the navbar
+
     get "mediations", to: "flagged_mediations#index"
     get "mediations/:id", to: "flagged_mediations#show", as: "flagged_mediation"
     patch "mediations/:id/reassign", to: "flagged_mediations#reassign", as: "reassign_mediator"
   end
-
-  # admin unflag
-  patch "/admin/mediations/:id/unflag", to: "admin/flagged_mediations#unflag", as: "admin_unflag_mediation"
 
   # Messages related ActionCable
   mount ActionCable.server => "/cable"

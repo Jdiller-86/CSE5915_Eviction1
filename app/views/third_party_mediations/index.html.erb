@@ -1,49 +1,57 @@
 <div class="mediation-container">
   <h1>Your Assigned Mediation Cases</h1>
 
-  <table class="mediation-table">
-    <thead>
-      <tr>
-        <th style="width: 35%;">Tenant Name</th>
-        <th style="width: 35%;">Landlord Name</th>
-        <th style="width: 30%;">Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @mediations.each do |mediation| %>
+  <% if @mediations.any? %>
+    <table class="mediation-table">
+      <thead>
         <tr>
-          <td><%= mediation.tenant.FName %> <%= mediation.tenant.LName %></td>
-          <td><%= mediation.landlord.FName %> <%= mediation.landlord.LName %></td>
-          <td>
-            <%= link_to "View Mediation", mediator_case_path(mediation.id), class: "view-link" %>
-          </td>
+          <th>Tenant Name</th>
+          <th>Landlord Name</th>
+          <th>Action</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% @mediations.each do |mediation| %>
+          <tr>
+            <td data-label="Tenant Name"><%= mediation.tenant.FName %> <%= mediation.tenant.LName %></td>
+            <td data-label="Landlord Name"><%= mediation.landlord.FName %> <%= mediation.landlord.LName %></td>
+            <td data-label="Action">
+              <%= link_to "View Mediation", mediator_case_path(mediation.id), class: "view-link" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="mediation-status">No active mediations assigned.</p>
+  <% end %>
 
   <h2>Past Mediations</h2>
 
-  <table class="mediation-table">
-    <thead>
-      <tr>
-        <th>Tenant</th>
-        <th>Landlord</th>
-        <th>Ended At</th>
-        <th>Summary</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @past_mediations.each do |mediation| %>
+  <% if @past_mediations.any? %>
+    <table class="mediation-table">
+      <thead>
         <tr>
-          <td><%= mediation.tenant.FName %> <%= mediation.tenant.LName %></td>
-          <td><%= mediation.landlord.FName %> <%= mediation.landlord.LName %></td>
-          <td><%= mediation.deleted_at.strftime("%B %d, %Y %I:%M %p") %></td>
-          <td>
-            <%= link_to "View Summary", mediation_summary_path(mediation.ConversationID), class: "view-link" %>
-          </td>
+          <th>Tenant</th>
+          <th>Landlord</th>
+          <th>Ended At</th>
+          <th>Summary</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% @past_mediations.each do |mediation| %>
+          <tr>
+            <td data-label="Tenant"><%= mediation.tenant.FName %> <%= mediation.tenant.LName %></td>
+            <td data-label="Landlord"><%= mediation.landlord.FName %> <%= mediation.landlord.LName %></td>
+            <td data-label="Ended At"><%= mediation.deleted_at.strftime("%B %d, %Y %I:%M %p") %></td>
+            <td data-label="Summary">
+              <%= link_to "View Summary", mediation_summary_path(mediation.ConversationID), class: "view-link" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="mediation-status">No past mediations.</p>
+  <% end %>
 </div>
